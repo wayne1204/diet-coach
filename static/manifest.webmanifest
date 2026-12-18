@@ -1,0 +1,12 @@
+{
+  "name": "Diet Coach",
+  "short_name": "Diet Coach",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f5e9",
+  "theme_color": "#f8f5e9",
+  "icons": [
+    {"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

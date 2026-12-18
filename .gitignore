@@ -1,0 +1,8 @@
+.venv/
+data/
+__pycache__/
+.pytest_cache/
+.agents/
+.hallmark/preflight.json
+*.swp
+*.swo

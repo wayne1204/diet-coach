@@ -1,0 +1,193 @@
+/* Hallmark · tokens · theme: Hum (light + dark · rounded-sans · multi-accent · WCAG AA verified) */
+:root {
+  color-scheme: light;
+
+  /* paper + ink */
+  --color-paper: oklch(97% 0.012 95);
+  --color-paper-2: oklch(93.5% 0.016 95);
+  --color-paper-3: oklch(89.5% 0.02 95);
+  --color-surface: oklch(99.2% 0.006 95);
+  --color-ink: oklch(20% 0.012 250);
+  --color-ink-2: oklch(40% 0.014 250);
+  --color-ink-3: oklch(49% 0.014 250);
+  --color-line: oklch(86% 0.016 95);
+  --color-line-strong: oklch(61% 0.02 95);
+
+  /* accents: pear = primary action, cyan = coach / links, coral = danger / pop */
+  --color-accent: oklch(86% 0.18 95);
+  --color-accent-deep: oklch(70% 0.16 88);
+  --color-accent-ink: oklch(18% 0.012 250);
+  --color-accent-cast: oklch(76% 0.2 95 / 0.42);
+  --color-accent-2: oklch(64% 0.18 235);
+  --color-accent-2-deep: oklch(46% 0.16 240);
+  --color-accent-3: oklch(66% 0.23 18);
+  --color-accent-3-deep: oklch(48% 0.2 20);
+  --color-mint: oklch(78% 0.16 155);
+  --color-lavender: oklch(74% 0.16 305);
+  --color-focus: oklch(46% 0.2 255);
+  --color-hl: oklch(86% 0.18 95 / 0.55);
+
+  /* tints: each accent's own surface */
+  --tint-pear: oklch(95% 0.06 95);
+  --tint-pear-2: oklch(90% 0.1 95);
+  --tint-cyan: oklch(95.5% 0.03 235);
+  --tint-cyan-2: oklch(91% 0.055 235);
+  --tint-coral: oklch(95% 0.035 18);
+  --tint-mint: oklch(94% 0.055 155);
+  --tint-lavender: oklch(94.5% 0.04 305);
+
+  /* data series: distinct hues + WCAG 1.4.11 >=3:1 contrast on surface & pear */
+  --series-energy: oklch(57% 0.15 72);
+  --series-carbs: oklch(55% 0.15 155);
+  --series-protein: oklch(54% 0.16 245);
+  --series-fat: oklch(56% 0.2 20);
+  --series-weight: oklch(52% 0.16 295);
+  --color-track: oklch(86% 0.016 95);
+  --color-track-pear: oklch(85% 0.055 95);
+
+  --shadow-ink: oklch(20% 0.012 250 / 0.14);
+  --shadow-ink-soft: oklch(20% 0.012 250 / 0.07);
+  --scrim: oklch(97% 0.012 95 / 0.94);
+  --scrim-ink: oklch(20% 0.012 250 / 0.78);
+
+  /* type */
+  --font-display: "Plus Jakarta Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-display: clamp(3.25rem, 15vw, 4.75rem);
+
+  /* 4pt space */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --page-max: 1040px;
+  --page-gutter: 16px;
+  --tabbar-h: 64px;
+
+  --radius-card: 22px;
+  --radius-tile: 16px;
+  --radius-input: 12px;
+  --radius-pill: 999px;
+  --radius-mark: 4px;
+
+  --rule-hair: 1px;
+  --rule-dash: 1.5px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --dur-press: 70ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --dur-count: 900ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-paper: oklch(16% 0.01 250);
+    --color-paper-2: oklch(23% 0.012 250);
+    --color-paper-3: oklch(28% 0.014 250);
+    --color-surface: oklch(21% 0.012 250);
+    --color-ink: oklch(95% 0.008 95);
+    --color-ink-2: oklch(78% 0.012 95);
+    --color-ink-3: oklch(68% 0.014 95);
+    --color-line: oklch(31% 0.014 250);
+    --color-line-strong: oklch(52% 0.015 250);
+
+    --color-accent: oklch(84% 0.17 95);
+    --color-accent-deep: oklch(68% 0.15 88);
+    --color-accent-ink: oklch(18% 0.012 250);
+    --color-accent-cast: oklch(74% 0.18 95 / 0.28);
+    --color-accent-2: oklch(72% 0.15 235);
+    --color-accent-2-deep: oklch(76% 0.14 235);
+    --color-accent-3: oklch(72% 0.2 20);
+    --color-accent-3-deep: oklch(75% 0.18 20);
+    --color-focus: oklch(74% 0.17 245);
+    --color-hl: oklch(84% 0.17 95 / 0.3);
+
+    --tint-pear: oklch(25% 0.038 95);
+    --tint-pear-2: oklch(32% 0.06 95);
+    --tint-cyan: oklch(24% 0.03 235);
+    --tint-cyan-2: oklch(31% 0.05 235);
+    --tint-coral: oklch(25% 0.04 20);
+    --tint-mint: oklch(25% 0.04 155);
+    --tint-lavender: oklch(25% 0.04 300);
+
+    --series-energy: oklch(78% 0.16 78);
+    --series-carbs: oklch(74% 0.16 155);
+    --series-protein: oklch(73% 0.15 240);
+    --series-fat: oklch(72% 0.19 20);
+    --series-weight: oklch(76% 0.15 298);
+    --color-track: oklch(33% 0.014 250);
+    --color-track-pear: oklch(37% 0.032 95);
+
+    --shadow-ink: oklch(5% 0.01 250 / 0.45);
+    --shadow-ink-soft: oklch(5% 0.01 250 / 0.28);
+    --scrim: oklch(16% 0.01 250 / 0.92);
+    --scrim-ink: oklch(10% 0.01 250 / 0.84);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: oklch(16% 0.01 250);
+  --color-paper-2: oklch(23% 0.012 250);
+  --color-paper-3: oklch(28% 0.014 250);
+  --color-surface: oklch(21% 0.012 250);
+  --color-ink: oklch(95% 0.008 95);
+  --color-ink-2: oklch(78% 0.012 95);
+  --color-ink-3: oklch(68% 0.014 95);
+  --color-line: oklch(31% 0.014 250);
+  --color-line-strong: oklch(52% 0.015 250);
+
+  --color-accent: oklch(84% 0.17 95);
+  --color-accent-deep: oklch(68% 0.15 88);
+  --color-accent-ink: oklch(18% 0.012 250);
+  --color-accent-cast: oklch(74% 0.18 95 / 0.28);
+  --color-accent-2: oklch(72% 0.15 235);
+  --color-accent-2-deep: oklch(76% 0.14 235);
+  --color-accent-3: oklch(72% 0.2 20);
+  --color-accent-3-deep: oklch(75% 0.18 20);
+  --color-focus: oklch(74% 0.17 245);
+  --color-hl: oklch(84% 0.17 95 / 0.3);
+
+  --tint-pear: oklch(25% 0.038 95);
+  --tint-pear-2: oklch(32% 0.06 95);
+  --tint-cyan: oklch(24% 0.03 235);
+  --tint-cyan-2: oklch(31% 0.05 235);
+  --tint-coral: oklch(25% 0.04 20);
+  --tint-mint: oklch(25% 0.04 155);
+  --tint-lavender: oklch(25% 0.04 300);
+
+  --series-energy: oklch(78% 0.16 78);
+  --series-carbs: oklch(74% 0.16 155);
+  --series-protein: oklch(73% 0.15 240);
+  --series-fat: oklch(72% 0.19 20);
+  --series-weight: oklch(76% 0.15 298);
+  --color-track: oklch(33% 0.014 250);
+  --color-track-pear: oklch(37% 0.032 95);
+
+  --shadow-ink: oklch(5% 0.01 250 / 0.45);
+  --shadow-ink-soft: oklch(5% 0.01 250 / 0.28);
+  --scrim: oklch(16% 0.01 250 / 0.92);
+  --scrim-ink: oklch(10% 0.01 250 / 0.84);
+}
