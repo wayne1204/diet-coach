@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/tokens.css?v=0.2.0">
-<link rel="stylesheet" href="/app.css?v=0.2.3">
+<link rel="stylesheet" href="/app.css?v=0.3.1">
 </head>
 <body>
 <header class="top">
@@ -31,7 +31,7 @@
         <span data-i18n="tab_today"></span>
       </a>
       <a class="tab" href="#log" data-tab="log">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.2-2h6l1.2 2h1.300A2.5 2.5 0 0 1 20 8.500v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.500z"/><path d="M12 9.500v6M9 12.500h6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="13.5" height="12.5" rx="2.5"/><path d="M7.5 7V5.5A2 2 0 0 1 9.5 3.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H17"/><path d="M10.25 10.75v5M7.75 13.25h5"/></svg>
         <span data-i18n="tab_log"></span>
       </a>
       <a class="tab" href="#trends" data-tab="trends">
@@ -75,6 +75,78 @@
       </div>
 
       <div class="today__main">
+        <section class="card quicklog" id="quicklog">
+          <div class="quicklog__bar" id="quick-drop">
+            <div class="quicklog__top">
+              <span class="quicklog__title" id="quicklog-title"></span>
+              <span class="quicklog__ctx" id="quicklog-ctx" hidden></span>
+            </div>
+            <div class="quicklog__actions">
+              <label class="btn btn--sm quicklog__cam">
+                <input type="file" id="quick-photo" accept="image/*" multiple class="sr-only">
+                <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.2-2h6l1.2 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.3"/></svg>
+                <span data-i18n="quick_photo"></span>
+              </label>
+              <button class="quicklog__pill" id="quick-label" type="button" data-i18n="mode_label"></button>
+              <button class="quicklog__pill" id="quick-text" type="button" data-i18n="mode_text"></button>
+              <button class="quicklog__pill" id="quick-favs" type="button" aria-expanded="false" hidden>
+                <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9z"/></svg>
+                <span data-i18n="favs_title"></span>
+              </button>
+            </div>
+            <p class="quicklog__hint" id="quicklog-hint" data-i18n="quick_hint"></p>
+          </div>
+
+          <section class="favs quicklog__favs" id="favs" hidden></section>
+
+          <form class="composer quicklog__composer" id="composer" novalidate hidden>
+            <div class="composer__head">
+              <h2 class="card__title" id="composer-title"></h2>
+              <button class="iconbtn iconbtn--ghost composer__close" id="composer-close" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <div class="seg seg--fill" id="mode" role="group" data-i18n-aria="mode_group"></div>
+            <label class="drop" id="drop">
+              <input type="file" id="photo" accept="image/*" multiple class="sr-only">
+              <span class="drop__empty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500A2.5 2.5 0 0 1 6.5 6h1.300l1.2-2h6l1.2 2h1.300A2.5 2.5 0 0 1 20 8.500v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.500z"/><circle cx="12" cy="12.5" r="3.3"/></svg>
+                <span id="drop-label"></span>
+                <small class="drop__hint" id="drop-hint"></small>
+              </span>
+              <span class="drop__grid" id="previews" hidden></span>
+            </label>
+            <button class="linkbtn" id="photo-clear" type="button" hidden></button>
+            <div class="composer__multi" id="merge-notice" hidden>
+              <p class="lede" id="merge-hint-text"></p>
+              <button class="linkbtn" id="move-to-batch" type="button" data-i18n="move_to_batch"></button>
+            </div>
+
+            <div class="field" id="share-field">
+              <span class="field__label" id="lbl-share" data-i18n="share_label"></span>
+              <div class="share__row">
+                <div class="seg share__seg" id="share" role="group" aria-labelledby="lbl-share"></div>
+                <input type="number" class="share__custom" id="share-custom" inputmode="numeric" min="2" max="20" hidden>
+              </div>
+            </div>
+
+            <label class="field" id="note-field">
+              <span class="field__label" id="note-label"></span>
+              <textarea id="note" rows="2" maxlength="600"></textarea>
+            </label>
+
+            <div class="chips" id="types" role="group" data-i18n-aria="types_group"></div>
+            <div class="when">
+              <label class="field"><span class="field__label" data-i18n="date_label"></span>
+                <input type="date" id="date" required></label>
+              <label class="field"><span class="field__label" data-i18n="time_label"></span>
+                <input type="time" id="time" required></label>
+            </div>
+            <p class="formerr" id="composer-err" role="alert" hidden></p>
+            <button class="btn btn--block" id="submit" type="submit"><span data-i18n="analyze"></span></button>
+          </form>
+        </section>
+
         <section class="meals" aria-labelledby="meals-h">
           <div class="meals__head">
             <h2 class="section-h" id="meals-h" data-i18n="meals_title"></h2>
@@ -89,53 +161,37 @@
     </div>
   </section>
 
-  <!-- LOG -->
+  <!-- BATCH LOG -->
   <section class="view" id="view-log" hidden>
     <div class="viewhead">
-      <h1 class="view__title" data-i18n="log_title"></h1>
+      <h1 class="view__title" data-i18n="batch_title"></h1>
     </div>
-    <div class="log-banner" id="log-date-banner" role="status" hidden></div>
-    <div class="loggrid">
-      <section class="favs" id="favs" hidden></section>
-      <form class="card composer" id="composer" novalidate>
-        <div class="seg seg--fill" id="mode" role="group" data-i18n-aria="mode_group"></div>
-        <label class="drop" id="drop">
-          <input type="file" id="photo" accept="image/*" multiple class="sr-only">
-          <span class="drop__empty">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500A2.5 2.5 0 0 1 6.5 6h1.300l1.2-2h6l1.2 2h1.300A2.5 2.5 0 0 1 20 8.500v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.500z"/><circle cx="12" cy="12.5" r="3.3"/></svg>
-            <span id="drop-label"></span>
-            <small class="drop__hint" id="drop-hint"></small>
-          </span>
-          <span class="drop__grid" id="previews" hidden></span>
-        </label>
-        <button class="linkbtn" id="photo-clear" type="button" hidden></button>
-        <div class="seg seg--fill" id="multi-mode" role="group" data-i18n-aria="multi_group" hidden></div>
-        <p class="lede" id="batch-hint" hidden></p>
-
-        <div class="field" id="share-field">
-          <span class="field__label" id="lbl-share" data-i18n="share_label"></span>
-          <div class="share__row">
-            <div class="seg share__seg" id="share" role="group" aria-labelledby="lbl-share"></div>
-            <input type="number" class="share__custom" id="share-custom" inputmode="numeric" min="2" max="20" hidden>
-          </div>
-        </div>
-
-        <label class="field" id="note-field">
-          <span class="field__label" id="note-label"></span>
-          <textarea id="note" rows="2" maxlength="600"></textarea>
-        </label>
-
-        <div class="chips" id="types" role="group" data-i18n-aria="types_group"></div>
+    <p class="lede batch__lede" data-i18n="batch_lede"></p>
+    <form class="card composer batch" id="batch-form" novalidate>
+      <div class="seg seg--fill" id="batch-mode" role="group" data-i18n-aria="batch_mode_group"></div>
+      <label class="drop drop--batch" id="batch-drop">
+        <input type="file" id="batch-photo" accept="image/*" multiple class="sr-only">
+        <span class="drop__empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="13.5" height="12.5" rx="2.5"/><path d="M7.5 7V5.5A2 2 0 0 1 9.5 3.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H17"/><path d="M10.25 10.75v5M7.75 13.25h5"/></svg>
+          <span id="batch-drop-label"></span>
+          <small class="drop__hint" id="batch-drop-hint"></small>
+        </span>
+        <span class="drop__grid" id="batch-previews" hidden></span>
+      </label>
+      <button class="linkbtn" id="batch-clear" type="button" hidden></button>
+      <p class="batch__summary" id="batch-summary" hidden></p>
+      <div class="batch__fallback" id="batch-fallback">
+        <span class="field__label" data-i18n="batch_fallback_label"></span>
         <div class="when">
           <label class="field"><span class="field__label" data-i18n="date_label"></span>
-            <input type="date" id="date" required></label>
+            <input type="date" id="batch-date" required></label>
           <label class="field"><span class="field__label" data-i18n="time_label"></span>
-            <input type="time" id="time" required></label>
+            <input type="time" id="batch-time" required></label>
         </div>
-        <p class="formerr" id="composer-err" role="alert" hidden></p>
-        <button class="btn btn--block" id="submit" type="submit"><span data-i18n="analyze"></span></button>
-      </form>
-    </div>
+      </div>
+      <p class="formerr" id="batch-err" role="alert" hidden></p>
+      <button class="btn btn--block" id="batch-submit" type="submit"><span id="batch-submit-label"></span></button>
+    </form>
   </section>
 
   <!-- TRENDS -->
@@ -211,6 +267,6 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-<script src="/app.js?v=0.3.0" type="module"></script>
+<script src="/app.js?v=0.3.1" type="module"></script>
 </body>
 </html>

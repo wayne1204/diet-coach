@@ -4,7 +4,7 @@ const APP_VERSION = "v0.3.0";
 
 const STR = {
   en: {
-    tab_today: "Today", tab_log: "Log", date_label: "Date", empty_cta: "Log a meal", tab_trends: "Trends", tab_me: "Me", lang_other: "中文",
+    tab_today: "Today", tab_log: "Batch", date_label: "Date", empty_cta: "Log a meal", tab_trends: "Trends", tab_me: "Me", lang_other: "中文",
     today: "Today", yesterday: "Yesterday", prev_day: "Previous day", next_day: "Next day", jump_today: "Jump to today", choose_date: "Choose date",
     theme_dark: "Switch to dark mode", theme_light: "Switch to light mode", close: "Close", zoom_photo: "View full photo",
     prev_photo: "Previous photo", next_photo: "Next photo",
@@ -14,12 +14,19 @@ const STR = {
     carbs_s: "C", protein_s: "P", fat_s: "F",
     nudge: "Add your body details to get daily targets and advice that fits you.", nudge_cta: "Set up",
     log_title: "Log a meal", add_photo: "Take or choose photos", drop_hint: "or drag & drop / paste an image",
+    quick_photo: "Add photo", quick_title_today: "Log a meal", quick_title_past: (d) => `Log for ${d}`,
+    quick_ctx_past: (d) => `Logging to ${d}`,
+    quick_hint: "Drop or paste a photo anytime. Use Batch for multiple meals.",
+    move_to_batch: "Split into batch upload", photo_cap_meal: (n) => `Up to ${n} photos per meal.`,
+    batch_title: "Batch upload", batch_lede: "Select multiple meal photos at once. Each photo is logged as its own meal using its EXIF capture date and time.",
+    batch_mode_group: "Batch upload type", batch_mode_photo: "Meal photos", batch_mode_label: "Nutrition labels",
+    batch_add: "Choose photos (up to 20)", batch_add_label: "Choose nutrition label photos (up to 20)",
+    batch_need: "Add at least one photo first.", batch_fallback_label: "Default date & time (for photos without timestamps)",
+    batch_summary: (n, days, missing) => `${n} ${n === 1 ? "photo" : "photos"} · ${days} ${days === 1 ? "day" : "days"}${missing ? ` · ${missing} without timestamp (uses default below)` : ""}`,
+    batch_analyze_empty: "Batch analyze",
     remove_photo: "Remove photo", remove_photos: "Remove all photos",
-    add_more: "Add more", no_time: "no time", analyze_n: (n) => `Analyze ${n} meals`, uploading: (i, n) => `Uploading ${i} of ${n}…`,
-    batch_hint: (n) => `${n} photos. Each one is logged as its own meal at the time it was taken. Photos with no timestamp use the date and time below.`,
+    add_more: "Add more", no_time: "no time", analyze_n: (n) => (n === 1 ? "Analyze 1 meal" : `Analyze ${n} meals`), uploading: (i, n) => `Uploading ${i} of ${n}…`,
     merge_hint: (n) => `${n} photos will be analyzed together as one meal.`,
-    merge_cap: (n) => `Up to ${n} photos can be combined into one meal; switched to separate meals.`,
-    multi_group: "How to group multiple photos", multi_merge: "One meal", multi_batch: "Separate meals",
     share_label: "Who shared this meal?", share_solo: "Just me", share_n: (n) => `÷${n}`, share_custom: "Other", share_custom_aria: "Number of people sharing",
     share_note_ph: "e.g. I ate mostly fish and greens, skipped rice, had 1 drink…", shared_tag: (n) => `÷${n} shared`,
     merge_cta: "Merge into shared meal", merge_title: "Merge into one meal",
@@ -97,7 +104,7 @@ const STR = {
     wc_apply: "Use the new target", wc_applied: "Target updated", adjusted: (d) => `Includes ${d} kcal from your weight trend.`, adjust_reset: "Back to the formula",
   },
   zh: {
-    tab_today: "今天", tab_log: "記錄", date_label: "日期", empty_cta: "記錄一餐", tab_trends: "趨勢", tab_me: "我", lang_other: "EN",
+    tab_today: "今天", tab_log: "批次上傳", date_label: "日期", empty_cta: "記錄一餐", tab_trends: "趨勢", tab_me: "我", lang_other: "EN",
     today: "今天", yesterday: "昨天", prev_day: "前一天", next_day: "後一天", jump_today: "回到今天", choose_date: "選擇日期",
     theme_dark: "切換深色模式", theme_light: "切換淺色模式", close: "關閉", zoom_photo: "檢視完整照片",
     prev_photo: "上一張照片", next_photo: "下一張照片",
@@ -106,13 +113,20 @@ const STR = {
     carbs: "碳水", protein: "蛋白質", fat: "脂肪", energy: "熱量",
     carbs_s: "碳", protein_s: "蛋", fat_s: "脂",
     nudge: "填寫身體資料，就能得到每日目標與適合你的建議。", nudge_cta: "去設定",
-    log_title: "記錄一餐", add_photo: "拍照或選擇照片（可多選）", drop_hint: "或拖放、貼上圖片",
+    log_title: "記錄一餐", add_photo: "拍照或選擇照片（可多張合併同餐）", drop_hint: "或拖放、貼上圖片",
+    quick_photo: "拍照 / 上傳", quick_title_today: "記錄餐點", quick_title_past: (d) => `補記 ${d} 的餐點`,
+    quick_ctx_past: (d) => `將記在 ${d}`,
+    quick_hint: "隨時拖放或貼上照片；一次補記多餐請用「批次上傳」。",
+    move_to_batch: "改用批次上傳拆成多餐", photo_cap_meal: (n) => `同一餐最多 ${n} 張照片。`,
+    batch_title: "批次上傳", batch_lede: "一次選多張餐點照片，系統會依每張照片的拍攝時間（EXIF）自動歸類到對應日期與餐別。",
+    batch_mode_group: "批次上傳類型", batch_mode_photo: "餐點照片", batch_mode_label: "營養標示",
+    batch_add: "選擇多張照片（最多 20 張）", batch_add_label: "選擇多張營養標示（最多 20 張）",
+    batch_need: "請先選擇至少一張照片。", batch_fallback_label: "無拍攝時間照片的預設日期與時間",
+    batch_summary: (n, days, missing) => `共 ${n} 張照片 · 橫跨 ${days} 天${missing ? ` · ${missing} 張無拍攝時間，將套用下方預設值` : ""}`,
+    batch_analyze_empty: "開始批次分析",
     remove_photo: "移除照片", remove_photos: "移除全部照片",
-    add_more: "再加幾張", no_time: "無時間", analyze_n: (n) => `分析 ${n} 餐`, uploading: (i, n) => `上傳中 ${i} / ${n}…`,
-    batch_hint: (n) => `共 ${n} 張照片。每張會依拍攝時間各自記成一餐；沒有時間資訊的照片會用下方的日期與時間。`,
+    add_more: "再加幾張", no_time: "無時間", analyze_n: (n) => `批次分析 ${n} 餐`, uploading: (i, n) => `上傳中 ${i} / ${n}…`,
     merge_hint: (n) => `共 ${n} 張照片，會合併分析成同一餐。`,
-    merge_cap: (n) => `同一餐最多合併 ${n} 張照片，已自動切換為拆成多餐。`,
-    multi_group: "多張照片記錄方式", multi_merge: "合併同一餐", multi_batch: "拆成多餐",
     share_label: "分食人數（聚餐用）", share_solo: "自己吃", share_n: (n) => `${n}人`, share_custom: "自訂", share_custom_aria: "分食人數",
     share_note_ph: "例如：我多吃魚和青菜、沒吃飯、另外喝了一杯茶…", shared_tag: (n) => `${n}人分`,
     merge_cta: "合併為聚餐", merge_title: "勾選要合併的餐點",
@@ -251,8 +265,9 @@ const state = {
   view: "today", day: today(), data: null, profile: null, targets: null,
   range: 14, trend: null, open: new Set(), fixing: new Set(), editing: new Set(), hidden: new Set(),
   merging: false, mergeIds: new Set(), mergeShare: 2, mergeCustom: false, mergeNote: "",
-  favs: [], favCat: "all", suggest: { note: "", file: null }, week: null, weekTimer: null, weight: null,
-  photos: [], multiMode: "merge", sharedBy: 1, shareCustom: false,
+  favs: [], favCat: "all", favsOpen: false, composerOpen: false, suggest: { note: "", file: null }, week: null, weekTimer: null, weight: null,
+  photos: [], sharedBy: 1, shareCustom: false,
+  batchPhotos: [], batchMode: "photo",
   logMode: ["text", "label"].includes(store.get("dietcoach.mode")) ? store.get("dietcoach.mode") : "photo", mealType: null, typeTouched: false, form: { sex: null, goal: null },
   lightbox: { urls: [], idx: 0, cap: "" },
   seen: new Map(), shownKcal: 0, pollTimer: null, toastTimer: null,
@@ -401,7 +416,7 @@ function dayTitle() {
   $("day-pick").value = state.day; $("day-pick").max = today();
   $("day-pick").setAttribute("aria-label", t("choose_date"));
   $("meals-h").textContent = t(state.day === today() ? "meals_today_title" : "meals_past_title");
-  renderLogBanner();
+  renderQuickLog();
 }
 
 function meter(cls, name, value, target, unit, warnOver = false) {
@@ -709,7 +724,7 @@ function renderMeals() {
   const meals = state.data.meals.filter((m) => !state.hidden.has(m.id));
   if (!meals.length) {
     box.replaceChildren(h("div", { class: "meals__empty" }, h("b", null, t("empty_title")), h("p", null, t("empty_body")),
-      h("a", { class: "btn btn--sm", href: "#log" }, t("empty_cta"))));
+      h("button", { class: "btn btn--sm", type: "button", onclick: () => openComposer("photo") }, t("empty_cta"))));
     return;
   }
   // Keyed sync: a card is rebuilt only when its data or UI state changed, so
@@ -821,7 +836,7 @@ function goDay(day, time) {
   $("time").value = time || (day === today() ? nowTime() : "12:00");
   $("date").value = day; $("date").max = today();
   if (!state.typeTouched) setType(guessType($("time").value));
-  renderLogBanner();
+  renderQuickLog();
   loadDay();
 }
 
@@ -884,8 +899,13 @@ async function loadFavs() {
 }
 
 function renderFavs() {
-  const box = $("favs");
-  box.hidden = !state.favs.length;
+  const box = $("favs"), btn = $("quick-favs");
+  const has = state.favs.length > 0;
+  if (btn) {
+    btn.hidden = !has;
+    btn.setAttribute("aria-expanded", String(state.favsOpen && has));
+  }
+  box.hidden = !has || !state.favsOpen || state.composerOpen;
   if (box.hidden) return;
   const tagged = state.favs.map((m) => ({ m, cat: favCategory(m) }));
   const counts = new Map(FAV_CATS.map((c) => [c, 0]));
@@ -922,11 +942,13 @@ function renderFavs() {
 }
 
 async function logFav(m, btn) {
-  const time = $("time").value || nowTime();
+  const time = state.day === today() ? nowTime() : ($("time").value || "12:00");
   btn.disabled = true;
   try {
     await repeatMeal(m.id, state.day, time, state.typeTouched ? state.mealType : guessType(time), t("fav_logged", L(m.result, "title")));
-    state.typeTouched = false; location.hash = "#today";
+    state.typeTouched = false;
+    state.favsOpen = false;
+    renderFavs();
   } catch (e) { toast(errText(e.message)); }
   finally { btn.disabled = false; }
 }
@@ -938,15 +960,42 @@ async function startReview() {
 }
 
 // --------------------------------------------------------------- composer
-function renderLogBanner() {
-  const el = $("log-date-banner");
-  if (!el) return;
-  const past = state.day !== today();
-  el.hidden = !past;
-  if (!past) return;
-  el.replaceChildren(
-    h("span", null, t("log_for_day", shortDayLabel(state.day))),
-    h("button", { class: "btn btn--soft btn--sm log-banner__btn", type: "button", onclick: () => goDay(today()) }, t("use_today")));
+function renderQuickLog() {
+  const bar = $("quick-drop"), form = $("composer");
+  if (!bar || !form) return;
+  const past = state.day !== today(), label = shortDayLabel(state.day);
+  const title = past ? t("quick_title_past", label) : t("quick_title_today");
+  $("quicklog-title").textContent = title;
+  $("composer-title").textContent = title;
+  const ctx = $("quicklog-ctx");
+  ctx.hidden = !past;
+  if (past) ctx.textContent = t("quick_ctx_past", label);
+  $("composer-close").setAttribute("aria-label", t("close"));
+  $("composer-close").title = t("close");
+  bar.hidden = state.composerOpen;
+  form.hidden = !state.composerOpen;
+  renderFavs();
+}
+
+function openComposer(mode) {
+  if (mode) {
+    state.logMode = mode;
+    store.set("dietcoach.mode", mode);
+  }
+  state.composerOpen = true;
+  state.favsOpen = false;
+  $("date").value = state.day; $("date").max = today();
+  if (!$("time").value) $("time").value = state.day === today() ? nowTime() : "12:00";
+  if (!state.typeTouched) setType(guessType($("time").value));
+  composerError("");
+  renderQuickLog(); renderMode(); renderPhotos();
+  if (state.logMode === "text") queueMicrotask(() => $("note").focus());
+}
+
+function closeComposer() {
+  state.composerOpen = false;
+  composerError("");
+  renderQuickLog();
 }
 
 function guessType(time = nowTime()) {
@@ -1016,7 +1065,6 @@ const MAX_MEAL_PHOTOS = 10;
 function usePhotoTime(p) {
   const when = p.when;
   if (!when || state.photos[0] !== p) return;
-  if (state.photos.length > 1 && state.multiMode === "batch") return;
   if (when.day !== state.day) {
     goDay(when.day, when.time);
     toast(t("photo_date", parseDay(when.day).toLocaleDateString(locale(), { month: "short", day: "numeric" }), when.time));
@@ -1031,20 +1079,9 @@ function renderMode() {
     onclick: () => { state.logMode = m; store.set("dietcoach.mode", m); composerError(""); renderMode(); renderPhotos(); if (m === "text") $("note").focus(); } }, t(`mode_${m}`))));
 }
 
-function renderMultiMode() {
-  const box = $("multi-mode");
-  const show = state.logMode === "photo" && state.photos.length > 1;
-  box.hidden = !show;
-  if (!show) return;
-  box.replaceChildren(...["merge", "batch"].map((m) => h("button", { type: "button", "aria-pressed": String(state.multiMode === m),
-    disabled: m === "merge" && state.photos.length > MAX_MEAL_PHOTOS,
-    onclick: () => { state.multiMode = m; composerError(""); renderPhotos(); } }, t(`multi_${m}`))));
-}
-
 function renderShare() {
   const field = $("share-field"), seg = $("share"), custom = $("share-custom");
-  const isBatch = state.logMode === "photo" && state.photos.length > 1 && state.multiMode === "batch";
-  field.hidden = state.logMode === "label" || isBatch;
+  field.hidden = state.logMode === "label";
   if (field.hidden) return;
   const presets = [1, 2, 3, 4];
   const isCustom = state.shareCustom || !presets.includes(state.sharedBy);
@@ -1066,13 +1103,7 @@ function renderShare() {
 function renderPhotos() {
   const text = state.logMode === "text", label = state.logMode === "label", list = state.photos, n = text ? 0 : list.length;
   const multi = n > 1;
-  if (multi && !label && n > MAX_MEAL_PHOTOS && state.multiMode === "merge") {
-    state.multiMode = "batch";
-    toast(t("merge_cap", MAX_MEAL_PHOTOS));
-  }
-  const isBatch = multi && (label || state.multiMode === "batch");
-  const isMerge = multi && !isBatch;
-  const shared = !label && !isBatch && state.sharedBy > 1 ? state.sharedBy : 1;
+  const shared = !label && state.sharedBy > 1 ? state.sharedBy : 1;
   const box = $("previews");
   $("drop").hidden = text;
   $("drop-label").textContent = t(label ? "label_photo" : "add_photo");
@@ -1080,27 +1111,21 @@ function renderPhotos() {
   $("note-label").textContent = t(text ? "describe_label" : label ? "label_note" : "note_label");
   $("note").placeholder = t(text ? "describe_ph" : label ? "label_ph" : shared > 1 ? "share_note_ph" : "note_ph");
   $("note").rows = text ? 4 : 2;
-  const stamp = (p) => !p.when ? t("no_time") : p.when.day === state.day ? p.when.time
-    : `${+p.when.day.slice(5, 7)}/${+p.when.day.slice(8)} ${p.when.time}`;
-  const maxNow = isBatch ? MAX_BATCH : MAX_MEAL_PHOTOS;
   box.replaceChildren(...list.map((p) => h("figure", { class: "shot" },
     h("img", { src: p.url, alt: "" }),
-    isBatch ? h("figcaption", { class: "num" }, stamp(p)) : null,
     h("button", { class: "shot__x", type: "button", "aria-label": t("remove_photo"),
       onclick: (e) => { e.preventDefault(); removePhoto(p); } }, h("span", { html: ICON.x })))),
-    ...(multi && n < maxNow ? [h("span", { class: "shot shot--add" }, h("b", { "aria-hidden": "true" }, "+"), t("add_more"))] : []));
+    ...(multi && n < MAX_MEAL_PHOTOS ? [h("span", { class: "shot shot--add" }, h("b", { "aria-hidden": "true" }, "+"), t("add_more"))] : []));
   box.hidden = !n; box.classList.toggle("is-one", n === 1);
   $("drop").classList.toggle("has-photo", n > 0);
   $("photo-clear").hidden = !n; $("photo-clear").textContent = t(multi ? "remove_photos" : "remove_photo");
-  renderMultiMode();
   renderShare();
-  $("note-field").hidden = isBatch; $("types").hidden = isBatch;
-  $("batch-hint").hidden = !multi;
-  $("batch-hint").textContent = isBatch ? t("batch_hint", n) : isMerge ? t("merge_hint", n) : "";
+  const notice = $("merge-notice");
+  notice.hidden = !multi;
+  if (multi) $("merge-hint-text").textContent = t("merge_hint", n);
   let cta = t(label ? "analyze_label" : "analyze");
-  if (isBatch) cta = t("analyze_n", n);
-  else if (isMerge && shared > 1) cta = t("analyze_shared_photos", shared, n);
-  else if (isMerge) cta = t("analyze_photos", n);
+  if (multi && shared > 1) cta = t("analyze_shared_photos", shared, n);
+  else if (multi) cta = t("analyze_photos", n);
   else if (shared > 1) cta = t("analyze_shared", shared);
   $("submit").querySelector("span").textContent = cta;
 }
@@ -1108,11 +1133,23 @@ function renderPhotos() {
 async function addPhotos(files) {
   const picked = [...files].filter((f) => !f.type || f.type.startsWith("image/"));
   if (!picked.length) return;
-  const room = MAX_BATCH - state.photos.length;
-  if (picked.length > room) toast(t("batch_cap", MAX_BATCH));
-  const items = picked.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file), when: null }));
+  if (state.photos.length + picked.length > MAX_MEAL_PHOTOS) {
+    state.batchMode = state.logMode === "label" ? "label" : "photo";
+    const carry = state.photos.map((p) => p.file);
+    clearPhotos();
+    closeComposer();
+    location.hash = "#log";
+    await addBatchPhotos([...carry, ...picked]);
+    return;
+  }
+  if (state.logMode === "text") {
+    state.logMode = "photo";
+    store.set("dietcoach.mode", "photo");
+  }
+  const items = picked.map((file) => ({ file, url: URL.createObjectURL(file), when: null }));
   state.photos.push(...items);
-  $("photo").value = ""; composerError(""); renderPhotos();
+  $("photo").value = ""; $("quick-photo").value = "";
+  openComposer();
   await Promise.all(items.map(async (p) => { const w = await photoTaken(p.file); p.when = w && w.day <= today() ? w : null; }));
   renderPhotos();
   if (items.length) usePhotoTime(items[0]);
@@ -1126,15 +1163,30 @@ function removePhoto(p) {
 
 function clearPhotos(keep = []) {
   for (const p of state.photos) if (!keep.includes(p)) URL.revokeObjectURL(p.url);
-  state.photos = keep; $("photo").value = ""; renderPhotos();
+  state.photos = keep; $("photo").value = ""; $("quick-photo").value = ""; renderPhotos();
+}
+
+function moveToBatch() {
+  if (!state.photos.length) return;
+  const moved = state.photos;
+  state.photos = [];
+  $("photo").value = ""; $("quick-photo").value = "";
+  state.batchMode = state.logMode === "label" ? "label" : "photo";
+  const room = MAX_BATCH - state.batchPhotos.length;
+  if (moved.length > room) toast(t("batch_cap", MAX_BATCH));
+  for (const p of moved.slice(room)) URL.revokeObjectURL(p.url);
+  state.batchPhotos.push(...moved.slice(0, room));
+  closeComposer();
+  location.hash = "#log";
+  renderBatchMode(); renderBatch();
 }
 
 function composerError(msg) { const el = $("composer-err"); el.textContent = msg; el.hidden = !msg; }
 
-async function postMeal({ day, time, type, note, files = [], sharedBy = 1 }) {
+async function postMeal({ day, time, type, note, files = [], sharedBy = 1, kind }) {
   const fd = new FormData();
   fd.set("eaten_at", `${day}T${time}`); fd.set("meal_type", type); fd.set("note", note);
-  fd.set("kind", state.logMode === "label" ? "label" : "meal");
+  fd.set("kind", kind || (state.logMode === "label" ? "label" : "meal"));
   if (sharedBy > 1) fd.set("shared_by", String(sharedBy));
   const list = files.filter(Boolean);
   if (list.length === 1) {
@@ -1147,32 +1199,10 @@ async function postMeal({ day, time, type, note, files = [], sharedBy = 1 }) {
   return meal;
 }
 
-// Several photos in "separate meals" mode: each becomes its own meal at its EXIF time.
-async function submitBatch(btn) {
-  const label = btn.querySelector("span"), fallback = $("time").value || nowTime();
-  const queue = [...state.photos].sort((a, b) =>
-    `${a.when ? a.when.day : state.day}${a.when ? a.when.time : fallback}`.localeCompare(`${b.when ? b.when.day : state.day}${b.when ? b.when.time : fallback}`));
-  const days = new Set(), failed = [];
-  for (const [i, p] of queue.entries()) {
-    label.textContent = t("uploading", i + 1, queue.length);
-    const day = p.when ? p.when.day : state.day, time = p.when ? p.when.time : fallback;
-    try { await postMeal({ day, time, type: guessType(time), note: "", files: [p.file] }); days.add(day); }
-    catch { failed.push(p); }
-  }
-  const ok = queue.length - failed.length;
-  clearPhotos(failed);
-  if (failed.length) composerError(t("batch_failed", failed.length));
-  if (!ok) return;
-  toast(t("batch_done", ok, days.size));
-  if (days.has(state.day)) await loadDay({ quiet: true });
-  else goDay([...days].sort().pop());
-}
-
 async function submitMeal(e) {
   e.preventDefault();
   const btn = $("submit"), note = $("note").value.trim(), text = state.logMode === "text", label = state.logMode === "label";
   const photos = text ? [] : state.photos;
-  const isBatch = photos.length > 1 && (label || state.multiMode === "batch");
   if (!photos.length && (label || !note)) {
     composerError(t(text ? "need_text" : label ? "need_label" : "need_input"));
     btn.classList.remove("is-error"); void btn.offsetWidth; btn.classList.add("is-error");
@@ -1180,22 +1210,115 @@ async function submitMeal(e) {
   }
   btn.classList.add("is-loading"); btn.disabled = true;
   try {
-    if (isBatch) await submitBatch(btn);
-    else {
-      const meal = await postMeal({
-        day: state.day, time: $("time").value || nowTime(), type: state.mealType, note,
-        files: photos.map((p) => p.file), sharedBy: label ? 1 : state.sharedBy,
-      });
-      state.open.add(meal.id);
-      clearPhotos(); $("note").value = ""; state.typeTouched = false;
-      state.sharedBy = 1; state.shareCustom = false; state.multiMode = "merge";
-      await loadDay({ quiet: true });
-    }
-    location.hash = "#today";
+    const meal = await postMeal({
+      day: state.day, time: $("time").value || nowTime(), type: state.mealType, note,
+      files: photos.map((p) => p.file), sharedBy: label ? 1 : state.sharedBy,
+      kind: label ? "label" : "meal",
+    });
+    state.open.add(meal.id);
+    clearPhotos(); $("note").value = ""; state.typeTouched = false;
+    state.sharedBy = 1; state.shareCustom = false;
+    closeComposer();
+    await loadDay({ quiet: true });
   } catch (err) {
     composerError(err.message === "unreadable image" ? t("failed") : err.message);
   } finally {
     btn.classList.remove("is-loading"); btn.disabled = false; renderPhotos();
+  }
+}
+
+// ------------------------------------------------------------------ batch
+function batchError(msg) { const el = $("batch-err"); el.textContent = msg; el.hidden = !msg; }
+
+function renderBatchMode() {
+  const box = $("batch-mode");
+  if (!box) return;
+  box.replaceChildren(...["photo", "label"].map((m) => h("button", { type: "button", "aria-pressed": String(state.batchMode === m),
+    onclick: () => { state.batchMode = m; batchError(""); renderBatchMode(); renderBatch(); } }, t(`batch_mode_${m}`))));
+}
+
+function renderBatch() {
+  const list = state.batchPhotos, n = list.length, label = state.batchMode === "label";
+  const box = $("batch-previews");
+  $("batch-drop-label").textContent = t(label ? "batch_add_label" : "batch_add");
+  $("batch-drop-hint").textContent = t("drop_hint");
+  const fallbackDay = $("batch-date")?.value || state.day;
+  const stamp = (p) => !p.when ? t("no_time") : `${+p.when.day.slice(5, 7)}/${+p.when.day.slice(8)} ${p.when.time}`;
+  box.replaceChildren(...list.map((p) => h("figure", { class: "shot" },
+    h("img", { src: p.url, alt: "" }),
+    h("figcaption", { class: `num${p.when ? "" : " is-missing"}` }, stamp(p)),
+    h("button", { class: "shot__x", type: "button", "aria-label": t("remove_photo"),
+      onclick: (e) => { e.preventDefault(); removeBatchPhoto(p); } }, h("span", { html: ICON.x })))),
+    ...(n > 0 && n < MAX_BATCH ? [h("span", { class: "shot shot--add" }, h("b", { "aria-hidden": "true" }, "+"), t("add_more"))] : []));
+  box.hidden = !n;
+  $("batch-drop").classList.toggle("has-photo", n > 0);
+  $("batch-clear").hidden = !n; $("batch-clear").textContent = t(n > 1 ? "remove_photos" : "remove_photo");
+  const summary = $("batch-summary");
+  summary.hidden = !n;
+  if (n) {
+    const days = new Set(list.map((p) => (p.when ? p.when.day : fallbackDay)));
+    const missing = list.filter((p) => !p.when).length;
+    summary.textContent = t("batch_summary", n, days.size, missing);
+  }
+  $("batch-submit-label").textContent = n ? t("analyze_n", n) : t("batch_analyze_empty");
+}
+
+async function addBatchPhotos(files) {
+  const picked = [...files].filter((f) => !f.type || f.type.startsWith("image/"));
+  if (!picked.length) return;
+  const room = MAX_BATCH - state.batchPhotos.length;
+  if (picked.length > room) toast(t("batch_cap", MAX_BATCH));
+  const items = picked.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file), when: null }));
+  state.batchPhotos.push(...items);
+  $("batch-photo").value = ""; batchError(""); renderBatch();
+  await Promise.all(items.map(async (p) => { const w = await photoTaken(p.file); p.when = w && w.day <= today() ? w : null; }));
+  renderBatch();
+}
+
+function removeBatchPhoto(p) {
+  URL.revokeObjectURL(p.url);
+  state.batchPhotos = state.batchPhotos.filter((x) => x !== p);
+  renderBatch();
+}
+
+function clearBatchPhotos(keep = []) {
+  for (const p of state.batchPhotos) if (!keep.includes(p)) URL.revokeObjectURL(p.url);
+  state.batchPhotos = keep; $("batch-photo").value = ""; renderBatch();
+}
+
+async function submitBatchForm(e) {
+  e.preventDefault();
+  const btn = $("batch-submit"), label = $("batch-submit-label");
+  if (!state.batchPhotos.length) {
+    batchError(t("batch_need"));
+    btn.classList.remove("is-error"); void btn.offsetWidth; btn.classList.add("is-error");
+    return;
+  }
+  const fallbackDay = $("batch-date").value || today();
+  const fallbackTime = $("batch-time").value || nowTime();
+  const kind = state.batchMode === "label" ? "label" : "meal";
+  const queue = [...state.batchPhotos].sort((a, b) =>
+    `${a.when ? a.when.day : fallbackDay}${a.when ? a.when.time : fallbackTime}`.localeCompare(`${b.when ? b.when.day : fallbackDay}${b.when ? b.when.time : fallbackTime}`));
+  btn.classList.add("is-loading"); btn.disabled = true; batchError("");
+  const days = new Set(), failed = [];
+  try {
+    for (const [i, p] of queue.entries()) {
+      label.textContent = t("uploading", i + 1, queue.length);
+      const day = p.when ? p.when.day : fallbackDay, time = p.when ? p.when.time : fallbackTime;
+      try { await postMeal({ day, time, type: guessType(time), note: "", files: [p.file], kind }); days.add(day); }
+      catch { failed.push(p); }
+    }
+    const ok = queue.length - failed.length;
+    clearBatchPhotos(failed);
+    if (failed.length) batchError(t("batch_failed", failed.length));
+    if (!ok) return;
+    toast(t("batch_done", ok, days.size));
+    const latestDay = [...days].sort().pop();
+    if (days.has(state.day)) await loadDay({ quiet: true });
+    else if (latestDay) goDay(latestDay);
+    if (!failed.length) location.hash = "#today";
+  } finally {
+    btn.classList.remove("is-loading"); btn.disabled = false; renderBatch();
   }
 }
 
@@ -1574,7 +1697,7 @@ function applyLang() {
   $("lang").textContent = t("lang_other");
   $("lang").setAttribute("aria-label", state.lang === "zh" ? "Switch to English" : "切換為中文");
   applyTheme();
-  setType(state.mealType || guessType()); renderSegs(); renderRange(); renderTargets(); renderWeight(); renderToday(); renderTrends(); renderWeek(); renderMode(); renderPhotos(); renderFavs(); renderLogBanner();
+  setType(state.mealType || guessType()); renderSegs(); renderRange(); renderTargets(); renderWeight(); renderToday(); renderTrends(); renderWeek(); renderMode(); renderPhotos(); renderQuickLog(); renderBatchMode(); renderBatch();
 }
 
 function route() {
@@ -1583,8 +1706,8 @@ function route() {
   for (const v of ["today", "log", "trends", "me"]) $(`view-${v}`).hidden = v !== view;
   document.querySelectorAll(".tab").forEach((a) => a.dataset.tab === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (view === "trends") loadTrend();
-  if (view === "today") loadDay({ quiet: true });
-  if (view === "log") { renderLogBanner(); loadFavs(); }
+  if (view === "today") { loadDay({ quiet: true }); loadFavs(); renderQuickLog(); }
+  if (view === "log") { renderBatchMode(); renderBatch(); }
   if (view === "me") loadWeight();
   window.scrollTo(0, 0);
 }
@@ -1615,20 +1738,45 @@ async function boot() {
     if (day !== state.day) goDay(day);
   });
 
-  // Photo input + drag-and-drop + clipboard paste
+  // Quick log + single-meal composer on Today
+  $("quick-photo").addEventListener("change", (e) => addPhotos(e.target.files));
+  $("quick-label").addEventListener("click", () => openComposer("label"));
+  $("quick-text").addEventListener("click", () => openComposer("text"));
+  $("quick-favs").addEventListener("click", () => { state.favsOpen = !state.favsOpen; renderFavs(); });
+  $("composer-close").addEventListener("click", closeComposer);
+  $("move-to-batch").addEventListener("click", moveToBatch);
+
   $("photo").addEventListener("change", (e) => addPhotos(e.target.files));
   $("photo-clear").addEventListener("click", () => clearPhotos());
-  const drop = $("drop");
-  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-drag"); }));
-  ["dragleave", "dragend"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("is-drag")));
-  drop.addEventListener("drop", (e) => {
-    e.preventDefault(); drop.classList.remove("is-drag");
-    if (e.dataTransfer?.files?.length) addPhotos(e.dataTransfer.files);
+  const wireDrop = (el, onFiles) => {
+    ["dragenter", "dragover"].forEach((ev) => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.add("is-drag"); }));
+    ["dragleave", "dragend"].forEach((ev) => el.addEventListener(ev, () => el.classList.remove("is-drag")));
+    el.addEventListener("drop", (e) => {
+      e.preventDefault(); el.classList.remove("is-drag");
+      if (e.dataTransfer?.files?.length) onFiles(e.dataTransfer.files);
+    });
+  };
+  wireDrop($("quick-drop"), (files) => addPhotos(files));
+  wireDrop($("drop"), (files) => addPhotos(files));
+
+  // Batch upload on #log
+  $("batch-photo").addEventListener("change", (e) => addBatchPhotos(e.target.files));
+  $("batch-clear").addEventListener("click", () => clearBatchPhotos());
+  wireDrop($("batch-drop"), (files) => addBatchPhotos(files));
+  $("batch-form").addEventListener("submit", submitBatchForm);
+  $("batch-date").value = today(); $("batch-date").max = today();
+  $("batch-time").value = nowTime();
+  $("batch-date").addEventListener("change", (e) => {
+    if (!e.target.value || e.target.value > today()) e.target.value = today();
+    renderBatch();
   });
+
+  // Clipboard paste works on both Today (single meal) and Batch (#log)
   document.addEventListener("paste", (e) => {
-    if (state.view !== "log" || state.logMode === "text") return;
     const imgs = [...(e.clipboardData?.items || [])].filter((it) => it.type.startsWith("image/")).map((it) => it.getAsFile()).filter(Boolean);
-    if (imgs.length) { e.preventDefault(); addPhotos(imgs); }
+    if (!imgs.length) return;
+    if (state.view === "today") { e.preventDefault(); addPhotos(imgs); }
+    else if (state.view === "log") { e.preventDefault(); addBatchPhotos(imgs); }
   });
 
   // Dismiss chart tooltips when tapping outside a chart on touchscreens
