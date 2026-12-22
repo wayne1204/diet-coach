@@ -663,12 +663,15 @@ function renderMergeBar() {
   btn.hidden = !canMerge;
   btn.textContent = t(state.merging ? "cancel" : "merge_cta");
   bar.hidden = !state.merging;
-  if (!state.merging) return;
+  if (!state.merging) { delete bar.dataset.sig; return; }
   const picked = meals.filter((m) => state.mergeIds.has(m.id));
   const photoCount = picked.reduce((a, m) => a + (m.photo_urls ? m.photo_urls.length : m.photo_url ? 1 : 0), 0);
   const overPhotos = photoCount > MAX_MEAL_PHOTOS;
   const presets = [1, 2, 3, 4];
   const isCustom = state.mergeCustom || !presets.includes(state.mergeShare);
+  const mergeSig = JSON.stringify([picked.map((m) => m.id), photoCount, state.mergeShare, isCustom, state.lang]);
+  if (bar.dataset.sig === mergeSig) return;
+  bar.dataset.sig = mergeSig;
   const custom = h("input", {
     type: "number", class: "share__custom", inputmode: "numeric", min: 2, max: 20,
     hidden: !isCustom, value: String(state.mergeShare), "aria-label": t("share_custom_aria"),
@@ -798,7 +801,7 @@ async function startSuggest() {
   const fd = new FormData();
   fd.set("now", `${today()}T${nowTime()}`); fd.set("request", state.suggest.note.trim());
   try {
-    if (state.suggest.file) fd.set("photo", await shrink(state.suggest.file), "menu.jpg");
+    if (state.suggest.file) fd.set("photo", await shrink(state.suggest.file, { max: 1568, quality: 0.85 }), "menu.jpg");
     await api(`/api/day/${state.day}/suggest`, { method: "POST", body: fd });
     state.suggest.file = null;
   } catch (e) { toast(errText(e.message)); renderNext(); }
@@ -824,7 +827,8 @@ async function loadDay({ quiet } = {}) {
   if (!sameDay || JSON.stringify(prev.review) !== JSON.stringify(data.review) || prev.totals.meals !== data.totals.meals) renderCoach();
   const nextKey = (x) => JSON.stringify([x.suggestion, x.totals, x.targets]);
   if (!sameDay || nextKey(prev) !== nextKey(data)) renderNext();
-  dayTitle(); renderMeals(); renderPhotos();
+  if (!sameDay) dayTitle();
+  renderMeals();
   const waiting = data.meals.some((m) => m.status === "analyzing" || (m.result && m.result.pending)) || [data.review, data.suggestion].some((x) => x && x.status === "analyzing");
   if (waiting) state.pollTimer = setTimeout(() => loadDay({ quiet: true }), 1000);
 }
@@ -906,12 +910,15 @@ function renderFavs() {
     btn.setAttribute("aria-expanded", String(state.favsOpen && has));
   }
   box.hidden = !has || !state.favsOpen || state.composerOpen;
-  if (box.hidden) return;
+  if (box.hidden) { delete box.dataset.sig; return; }
   const tagged = state.favs.map((m) => ({ m, cat: favCategory(m) }));
   const counts = new Map(FAV_CATS.map((c) => [c, 0]));
   for (const x of tagged) counts.set(x.cat, (counts.get(x.cat) || 0) + 1);
   const present = FAV_CATS.filter((c) => counts.get(c) > 0);
   if (state.favCat !== "all" && !counts.get(state.favCat)) state.favCat = "all";
+  const favSig = JSON.stringify([state.favs.map((m) => [m.id, m.kcal, m.protein_g, m.thumb_url, m.meal_type, m.note, m.result?.title_zh, m.result?.title_en]), state.favCat, state.lang]);
+  if (box.dataset.sig === favSig) return;
+  box.dataset.sig = favSig;
   const ordered = tagged
     .filter((x) => state.favCat === "all" || x.cat === state.favCat)
     .sort((a, b) => FAV_CATS.indexOf(a.cat) - FAV_CATS.indexOf(b.cat));
@@ -1010,21 +1017,64 @@ function setType(type) {
 }
 
 // Phone photos are 3 to 12 MB; shrink in the browser so the upload is quick on
-// cellular. Falls back to the original file if the browser can't decode it.
-function shrink(file, max = 1600) {
+// cellular. Uses off-main-thread createImageBitmap when available and falls back
+// to Image / original file if the browser can't decode it.
+function shrinkOpts(kind) {
+  return kind === "label" ? { max: 1568, quality: 0.85 } : { max: 1280, quality: 0.80 };
+}
+
+function canvasToBlob(canvas, quality, fallback) {
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob || fallback), "image/jpeg", quality));
+}
+
+async function shrink(file, { max = 1280, quality = 0.80 } = {}) {
+  const encode = (src, w, h) => {
+    if (file.type === "image/jpeg" && file.size <= 220 * 1024 && Math.max(w, h) <= max) return Promise.resolve(file);
+    const k = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    return canvasToBlob(c, quality, file);
+  };
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bmp = await createImageBitmap(file);
+      try { return await encode(bmp, bmp.width, bmp.height); }
+      finally { bmp.close(); }
+    } catch { /* fall through to Image */ }
+  }
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const p = encode(img, img.naturalWidth, img.naturalHeight);
       URL.revokeObjectURL(url);
-      c.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.86);
+      p.then(resolve);
     };
     img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
     img.src = url;
   });
+}
+
+// Pre-shrink selected photos in the background so tapping Analyze uploads at once.
+function getShrunk(item, kind) {
+  const opts = shrinkOpts(kind);
+  const key = `${opts.max}:${opts.quality}`;
+  if (!item._shrunk || item._shrunk.key !== key) {
+    item._shrunk = { key, promise: shrink(item.file, opts) };
+  }
+  return item._shrunk.promise;
+}
+
+const BATCH_CONCURRENCY = 3;
+async function runPool(items, limit, worker) {
+  let next = 0;
+  const run = async () => {
+    while (next < items.length) {
+      const i = next++;
+      await worker(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
 }
 
 // When the photo was taken, from its EXIF (DateTimeOriginal, else DateTime).
@@ -1150,6 +1200,8 @@ async function addPhotos(files) {
   state.photos.push(...items);
   $("photo").value = ""; $("quick-photo").value = "";
   openComposer();
+  const kind = state.logMode === "label" ? "label" : "meal";
+  runPool(items, 2, (p) => getShrunk(p, kind));
   await Promise.all(items.map(async (p) => { const w = await photoTaken(p.file); p.when = w && w.day <= today() ? w : null; }));
   renderPhotos();
   if (items.length) usePhotoTime(items[0]);
@@ -1183,16 +1235,19 @@ function moveToBatch() {
 
 function composerError(msg) { const el = $("composer-err"); el.textContent = msg; el.hidden = !msg; }
 
-async function postMeal({ day, time, type, note, files = [], sharedBy = 1, kind }) {
+async function postMeal({ day, time, type, note, items = [], files = [], sharedBy = 1, kind }) {
+  const resolvedKind = kind || (state.logMode === "label" ? "label" : "meal");
   const fd = new FormData();
   fd.set("eaten_at", `${day}T${time}`); fd.set("meal_type", type); fd.set("note", note);
-  fd.set("kind", kind || (state.logMode === "label" ? "label" : "meal"));
+  fd.set("kind", resolvedKind);
   if (sharedBy > 1) fd.set("shared_by", String(sharedBy));
-  const list = files.filter(Boolean);
-  if (list.length === 1) {
-    fd.set("photo", await shrink(list[0]), "meal.jpg");
+  const blobs = items.length
+    ? await Promise.all(items.map((it) => getShrunk(it, resolvedKind)))
+    : await Promise.all(files.filter(Boolean).map((f) => shrink(f, shrinkOpts(resolvedKind))));
+  if (blobs.length === 1) {
+    fd.set("photo", blobs[0], "meal.jpg");
   } else {
-    for (const [i, f] of list.entries()) fd.append("photos", await shrink(f), `meal_${i + 1}.jpg`);
+    for (const [i, blob] of blobs.entries()) fd.append("photos", blob, `meal_${i + 1}.jpg`);
   }
   const meal = await api("/api/meals", { method: "POST", body: fd });
   state.seen.set(meal.id, "analyzing");
@@ -1212,7 +1267,7 @@ async function submitMeal(e) {
   try {
     const meal = await postMeal({
       day: state.day, time: $("time").value || nowTime(), type: state.mealType, note,
-      files: photos.map((p) => p.file), sharedBy: label ? 1 : state.sharedBy,
+      items: photos, sharedBy: label ? 1 : state.sharedBy,
       kind: label ? "label" : "meal",
     });
     state.open.add(meal.id);
@@ -1271,6 +1326,8 @@ async function addBatchPhotos(files) {
   const items = picked.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file), when: null }));
   state.batchPhotos.push(...items);
   $("batch-photo").value = ""; batchError(""); renderBatch();
+  const kind = state.batchMode === "label" ? "label" : "meal";
+  runPool(items, 2, (p) => getShrunk(p, kind));
   await Promise.all(items.map(async (p) => { const w = await photoTaken(p.file); p.when = w && w.day <= today() ? w : null; }));
   renderBatch();
 }
@@ -1301,13 +1358,14 @@ async function submitBatchForm(e) {
     `${a.when ? a.when.day : fallbackDay}${a.when ? a.when.time : fallbackTime}`.localeCompare(`${b.when ? b.when.day : fallbackDay}${b.when ? b.when.time : fallbackTime}`));
   btn.classList.add("is-loading"); btn.disabled = true; batchError("");
   const days = new Set(), failed = [];
+  let started = 0;
   try {
-    for (const [i, p] of queue.entries()) {
-      label.textContent = t("uploading", i + 1, queue.length);
+    await runPool(queue, BATCH_CONCURRENCY, async (p) => {
+      label.textContent = t("uploading", ++started, queue.length);
       const day = p.when ? p.when.day : fallbackDay, time = p.when ? p.when.time : fallbackTime;
-      try { await postMeal({ day, time, type: guessType(time), note: "", files: [p.file], kind }); days.add(day); }
+      try { await postMeal({ day, time, type: guessType(time), note: "", items: [p], kind }); days.add(day); }
       catch { failed.push(p); }
-    }
+    });
     const ok = queue.length - failed.length;
     clearBatchPhotos(failed);
     if (failed.length) batchError(t("batch_failed", failed.length));

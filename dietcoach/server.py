@@ -2,6 +2,7 @@
 polls the meal row, so a phone that locks mid-analysis loses nothing."""
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import re
@@ -93,12 +94,34 @@ def open_image(raw: bytes) -> Image.Image:
 
 def save_photo(raw: bytes) -> str:
     """Normalise an upload to an upright JPEG plus a thumbnail; return the file stem."""
-    img = open_image(raw)
     stem = uuid.uuid4().hex
-    img.save(db.PHOTO_DIR / f"{stem}.jpg", "JPEG", quality=85)
+    try:
+        with Image.open(io.BytesIO(raw)) as src:
+            # Browser-shrunk canvas JPEGs are already upright RGB <= 1568px with no EXIF.
+            # Validate by decoding the thumbnail (with libjpeg DCT draft) and avoid re-encoding the full image.
+            if (
+                src.format == "JPEG"
+                and src.mode == "RGB"
+                and max(src.size) <= 1568
+                and not src.getexif()
+            ):
+                src.draft("RGB", (480, 480))
+                src.thumbnail((480, 480))
+                (db.PHOTO_DIR / f"{stem}.jpg").write_bytes(raw)
+                src.save(db.PHOTO_DIR / f"{stem}_t.jpg", "JPEG", quality=80)
+                return stem
+            img = ImageOps.exif_transpose(src).convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(400, "unreadable image") from None
+    img.thumbnail((1568, 1568))
+    img.save(db.PHOTO_DIR / f"{stem}.jpg", "JPEG", quality=82)
     img.thumbnail((480, 480))
     img.save(db.PHOTO_DIR / f"{stem}_t.jpg", "JPEG", quality=80)
     return stem
+
+
+def save_temp_photo(raw: bytes, dest: Path) -> None:
+    open_image(raw).save(dest, "JPEG", quality=85)
 
 
 def copy_photo(stem: str | None) -> str | None:
@@ -465,7 +488,7 @@ async def create_meal(
         raise HTTPException(400, "a photo of the label is required")
     if not raws and not note:
         raise HTTPException(400, "a photo or a description is required")
-    stems = [save_photo(r) for r in raws]
+    stems = list(await asyncio.gather(*(asyncio.to_thread(save_photo, r) for r in raws))) if raws else []
     cover, extra = (stems[0], stems[1:]) if stems else (None, [])
     meal_id = db.add_meal(when.date().isoformat(), when.isoformat(timespec="minutes"), meal_type, note,
                           cover, kind, extra_photos=extra, shared_by=shared_by)
@@ -664,7 +687,7 @@ async def start_suggest(
         tmp = db.DATA_DIR / "tmp"
         tmp.mkdir(parents=True, exist_ok=True)
         menu = tmp / f"{uuid.uuid4().hex}.jpg"
-        open_image(raw).save(menu, "JPEG", quality=85)
+        await asyncio.to_thread(save_temp_photo, raw, menu)
     db.set_note(key, "analyzing")
     pool.submit(run_suggest, day, now or datetime.now().isoformat(timespec="minutes"), request.strip(), menu)
     return db.get_note(key)

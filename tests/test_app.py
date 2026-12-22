@@ -449,3 +449,28 @@ def test_agy_backend_default_and_command(tmp_path, monkeypatch):
     assert "--model" in cmd and cmd[cmd.index("--model") + 1] == "gemini-4-neon-medium"
     assert "--add-dir" in cmd and cmd[cmd.index("--add-dir") + 1] == str(photo.parent.resolve())
     assert str(photo.resolve()) in cmd[-1]
+
+
+def test_save_photo_fast_path_and_normalization(client):
+    # Clean <=1568px RGB JPEG without EXIF takes the zero-reencode fast path
+    clean = jpeg()
+    r = client.post("/api/meals", data={"eaten_at": "2026-11-16T12:00", "meal_type": "lunch"},
+                    files={"photo": ("clean.jpg", clean, "image/jpeg")})
+    assert r.status_code == 201
+    meal = r.json()
+    assert client.get(meal["photo_url"]).content == clean
+    assert client.get(meal["thumb_url"]).status_code == 200
+
+    # Oversized PNG gets normalized to <=1568px JPEG
+    buf = io.BytesIO()
+    Image.new("RGBA", (2000, 1000), (255, 0, 0, 255)).save(buf, "PNG")
+    r2 = client.post("/api/meals", data={"eaten_at": "2026-11-16T12:10", "meal_type": "lunch"},
+                     files={"photo": ("big.png", buf.getvalue(), "image/png")})
+    assert r2.status_code == 201
+    saved = Image.open(io.BytesIO(client.get(r2.json()["photo_url"]).content))
+    assert saved.format == "JPEG" and max(saved.size) == 1568
+
+    # Truncated JPEG is still rejected as unreadable
+    bad = client.post("/api/meals", data={"eaten_at": "2026-11-16T12:20", "meal_type": "lunch"},
+                      files={"photo": ("trunc.jpg", clean[: len(clean) // 2], "image/jpeg")})
+    assert bad.status_code == 400
