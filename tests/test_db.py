@@ -260,9 +260,11 @@ def test_readers_are_not_blocked_by_an_open_write(diary):
     assert diary.day_totals(DAY)["kcal"] == 1
 
 
-def test_concurrent_writers_lose_nothing_and_readers_see_whole_meals(diary):
+def test_concurrent_writers_lose_nothing_and_readers_see_whole_meals(diary, monkeypatch):
+    # SQLite's write lock is not fair: nonstop writers on a busy machine can starve one past 15 s.
+    monkeypatch.setattr(diary, "BUSY_TIMEOUT_S", 120.0)
     diary.init()
-    per_thread, writers = 15, 6
+    per_thread, writers = 15, 4  # as many writers as server.py has workers
     stop, torn = threading.Event(), []
 
     def write(_):

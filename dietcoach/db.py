@@ -15,6 +15,7 @@ from typing import Any, Literal, cast, get_args
 
 DATA_DIR = Path(os.environ.get("DIETCOACH_DATA", Path(__file__).resolve().parent.parent / "data"))
 PHOTO_DIR = DATA_DIR / "photos"
+BUSY_TIMEOUT_S = 15.0
 
 Status = Literal["analyzing", "done", "error"]
 MealKind = Literal["meal", "label"]
@@ -178,7 +179,7 @@ def _recover_interrupted_jobs(con: sqlite3.Connection) -> None:
 def connect() -> Generator[sqlite3.Connection]:
     """Commit on success, roll back on any exception, and always close."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DATA_DIR / "dietcoach.db", timeout=15)
+    con = sqlite3.connect(DATA_DIR / "dietcoach.db", timeout=BUSY_TIMEOUT_S)
     try:
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA journal_mode=WAL")
