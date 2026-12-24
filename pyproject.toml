@@ -1,0 +1,55 @@
+[project]
+name = "dietcoach"
+version = "0.3.0"
+description = "Private AI-assisted food diary and nutrition coach (FastAPI + SQLite)."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-xdist>=3.6",
+    "httpx>=0.27",
+    "hypothesis>=6.100",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "vulture>=2.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dietcoach"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008", "E731"]
+
+[tool.ruff.format]
+exclude = ["dietcoach/ai.py", "dietcoach/nutrition.py", "dietcoach/server.py", "tests/test_app.py"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+include = ["dietcoach"]
+exclude = ["**/__pycache__", ".venv", "data", "static"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-n auto --dist worksteal --strict-markers"
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1

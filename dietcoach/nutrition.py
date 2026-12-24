@@ -87,7 +87,7 @@ def weight_check(profile: dict | None, tg: dict | None, weights: list[dict],
     xs = [(d - pts[0][0]).days for d, _ in pts]
     ys = [kg for _, kg in pts]
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum((x - mx) ** 2 for x in xs)
     per_week, kg = slope * 7, ys[-1]
     pct = per_week / kg * 100
     low, high, aim = GOAL_RATE[profile["goal"]]

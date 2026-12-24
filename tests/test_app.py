@@ -239,6 +239,7 @@ def test_week_review(client):
 
 def test_weight_check_math():
     from datetime import date, timedelta
+
     from dietcoach.nutrition import targets, weight_check
     today = date(2026, 11, 17)
     tg = targets(PROFILE, 2026)
@@ -294,6 +295,7 @@ def test_weight_and_adjust_api(client):
 
 def test_migrates_an_older_diary(tmp_path, monkeypatch):
     import sqlite3
+
     from dietcoach import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "PHOTO_DIR", tmp_path / "photos")
@@ -304,8 +306,10 @@ def test_migrates_an_older_diary(tmp_path, monkeypatch):
                 "protein_g REAL NOT NULL DEFAULT 0, fat_g REAL NOT NULL DEFAULT 0, "
                 "created_at TEXT NOT NULL DEFAULT (datetime('now')))")
     con.execute("INSERT INTO meals(day, eaten_at, meal_type, status) VALUES ('2026-11-16', '2026-11-16T08:00', 'snack', 'error')")
-    con.commit(); con.close()
-    db.init(); db.init()
+    con.commit()
+    con.close()
+    db.init()
+    db.init()
     meal = db.meal_dict(db.meals_for_day("2026-11-16")[0])
     assert meal["favorite"] is False and meal["kind"] == "meal"
 
@@ -415,6 +419,7 @@ def test_merge_existing_meals(client):
 def test_agy_backend_default_and_command(tmp_path, monkeypatch):
     import json
     import subprocess
+
     from dietcoach import ai, db
 
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)

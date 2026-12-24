@@ -9,6 +9,7 @@ short Claude aliases like `sonnet`, `opus`, `haiku`).
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import shutil
@@ -105,6 +106,7 @@ def _run(cmd: list[str], content: list[dict], on_text=None) -> dict:
     message = {"type": "user", "message": {"role": "user", "content": content}}
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, cwd=cwd)
+    assert proc.stdin and proc.stdout and proc.stderr
     timed_out = threading.Event()
 
     def expire() -> None:
@@ -133,10 +135,8 @@ def _run(cmd: list[str], content: list[dict], on_text=None) -> dict:
                 delta = ev.get("delta") or {}
                 if ev.get("type") == "content_block_delta" and delta.get("type") == "text_delta":
                     text += delta.get("text", "")
-                    try:
+                    with contextlib.suppress(Exception):  # an early preview must never sink the real answer
                         on_text(text)
-                    except Exception:  # an early preview must never sink the real answer
-                        pass
         stderr = proc.stderr.read()
         proc.wait()
     finally:
@@ -169,7 +169,7 @@ def run_claude(system: str, content: list[dict], schema: dict, effort: str | Non
 
     def on_text(text: str) -> None:
         nonlocal sent
-        if not sent:
+        if on_partial and partial_marker and not sent:
             early = _prefix_object(text, partial_marker)
             if early is not None:
                 sent = True
@@ -370,7 +370,7 @@ def _item_objects(reply: dict) -> dict:
     """Turn array items back into objects; object items (the --json-schema fallback) pass through."""
     items = reply.get("items")
     if isinstance(items, list):
-        reply["items"] = [dict(zip(ITEM_KEYS, i)) if isinstance(i, list) else i for i in items]
+        reply["items"] = [dict(zip(ITEM_KEYS, i, strict=False)) if isinstance(i, list) else i for i in items]
     return reply
 
 

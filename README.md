@@ -5,6 +5,7 @@ Phone-first web app, bilingual (繁體中文 / English), served from WSL over Ta
 
     ./run.sh          # serve on 0.0.0.0:8100
     ./run.sh test     # test suite (AI is faked; never touches data/)
+    ./run.sh check    # everything CI runs: lint, format, types, dead code, tests
 
 ## What it does
 
@@ -32,7 +33,8 @@ Phone-first web app, bilingual (繁體中文 / English), served from WSL over Ta
 - `dietcoach/nutrition.py`: daily targets from the profile (Mifflin-St Jeor, or
   Katch-McArdle when body fat is given; goal sets the energy and protein factors),
   and `weight_check`, the weigh-in trend against the goal.
-- `dietcoach/db.py`: SQLite in `data/dietcoach.db`, photos in `data/photos/`.
+- `dietcoach/db.py`: SQLite in `data/dietcoach.db`, photos in `data/photos/`. On start it
+  checks the file's integrity and applies any new entry in `MIGRATIONS`, in one transaction.
 - `static/`: the UI, no build step. `tokens.css` holds every colour and size.
 
 Started at WSL boot by `portfolio-tracker/tools/wsl-boot.sh`, logging to

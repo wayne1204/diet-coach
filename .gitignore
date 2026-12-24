@@ -6,3 +6,5 @@ __pycache__/
 .hallmark/preflight.json
 *.swp
 *.swo
+.ruff_cache/
+.hypothesis/

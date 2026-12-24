@@ -160,11 +160,11 @@ def clean_result(raw: dict) -> tuple[dict, dict]:
     always equal the sum of the items the user can see."""
     items = []
     for item in (raw.get("items") or [])[:20]:
-        clean = {k: str(item.get(k) or "")[:120] for k in ("name_zh", "name_en", "portion_zh", "portion_en")}
+        clean: dict = {k: str(item.get(k) or "")[:120] for k in ("name_zh", "name_en", "portion_zh", "portion_en")}
         for k in ("grams", *MACROS):
             clean[k] = clamp_num(item.get(k))
         items.append(clean)
-    result = {k: str(raw.get(k) or "")[:1500] for k in
+    result: dict = {k: str(raw.get(k) or "")[:1500] for k in
               ("title_zh", "title_en", "assumptions_zh", "assumptions_en", "advice_zh", "advice_en")}
     result["is_food"] = bool(raw.get("is_food")) and bool(items)
     result["confidence"] = raw.get("confidence") if raw.get("confidence") in ("low", "medium", "high") else "low"
@@ -207,7 +207,7 @@ def settle_meal(meal_id: int, result: dict, totals: dict) -> None:
 def fail_meal_analysis(meal_id: int, error: str) -> None:
     row = db.get_meal_row(meal_id)
     shown = stored_result(row)
-    if shown and shown.get("pending"):  # the numbers made it; only the advice is missing
+    if row is not None and shown and shown.get("pending"):  # the numbers made it; only the advice is missing
         shown.pop("pending")
         db.finish_meal(meal_id, shown, {k: row[k] for k in MACROS})
     else:
@@ -309,7 +309,7 @@ def run_suggest(day: str, now: str, request: str, menu: Path | None) -> None:
         raw = ai.suggest_next(context, menu)
         options = []
         for o in (raw.get("options") or [])[:4]:
-            clean = {k: str(o.get(k) or "")[:300] for k in
+            clean: dict = {k: str(o.get(k) or "")[:300] for k in
                      ("name_zh", "name_en", "portion_zh", "portion_en", "why_zh", "why_en")}
             clean.update({k: clamp_num(o.get(k)) for k in MACROS})
             options.append(clean)
@@ -371,9 +371,10 @@ def latest_week(end: str) -> dict | None:
     """The most recent week review ending within the 7 days up to `end`."""
     first, last = week_span(end)
     key = db.latest_note_key(f"week:{first.isoformat()}", f"week:{last.isoformat()}")
-    if not key:
+    note = db.get_note(key) if key else None
+    if not key or not note:
         return None
-    return {"end": key[5:], **db.get_note(key)}
+    return {"end": key[5:], **note}
 
 
 def weight_state() -> dict:
@@ -493,7 +494,7 @@ async def create_meal(
     meal_id = db.add_meal(when.date().isoformat(), when.isoformat(timespec="minutes"), meal_type, note,
                           cover, kind, extra_photos=extra, shared_by=shared_by)
     pool.submit(run_meal_analysis, meal_id)
-    return db.meal_dict(db.get_meal_row(meal_id))
+    return read_meal(meal_id)
 
 
 @app.get("/api/meals/{meal_id}")
@@ -533,7 +534,7 @@ def repeat_meal(meal_id: int, body: Repeat):
         when.date().isoformat(), when.isoformat(timespec="minutes"), body.meal_type or row["meal_type"],
         row["note"], cover, row["kind"], result, {k: row[k] for k in MACROS},
         extra_photos=extra, shared_by=int(row["shared_by"] or 1))
-    return db.meal_dict(db.get_meal_row(new_id))
+    return read_meal(new_id)
 
 
 class ItemEdit(BaseModel):
@@ -587,7 +588,7 @@ def edit_meal(meal_id: int, body: MealEdit):
             result.update(items=items, edited=True)
             db.finish_meal(meal_id, result, {m: round(sum(i[m] for i in items), 1) for m in MACROS})
     db.update_meal(meal_id, fields)
-    return db.meal_dict(db.get_meal_row(meal_id))
+    return read_meal(meal_id)
 
 
 class Reanalyze(BaseModel):
@@ -603,7 +604,7 @@ def reanalyze_meal(meal_id: int, body: Reanalyze):
         raise HTTPException(409, "already analyzing")
     db.set_meal_analyzing(meal_id)
     pool.submit(run_meal_analysis, meal_id, body.correction.strip())
-    return db.meal_dict(db.get_meal_row(meal_id))
+    return read_meal(meal_id)
 
 
 @app.delete("/api/meals/{meal_id}", status_code=204)
@@ -627,8 +628,8 @@ def merge_meals_api(body: MergeMeals):
     ids = list(dict.fromkeys(body.meal_ids))
     if len(ids) < 2:
         raise HTTPException(400, "select at least two meals")
-    rows = [db.get_meal_row(mid) for mid in ids]
-    if any(r is None for r in rows):
+    rows = [r for mid in ids if (r := db.get_meal_row(mid)) is not None]
+    if len(rows) != len(ids):
         raise HTTPException(404, "no such meal")
     if any(r["status"] == "analyzing" for r in rows):
         raise HTTPException(409, "a selected meal is still analyzing")
@@ -649,7 +650,7 @@ def merge_meals_api(body: MergeMeals):
         shared_by=body.shared_by, meal_type=body.meal_type or keep["meal_type"], note=note,
     )
     pool.submit(run_meal_analysis, keep["id"])
-    return db.meal_dict(db.get_meal_row(keep["id"]))
+    return read_meal(keep["id"])
 
 
 class ReviewRequest(BaseModel):
