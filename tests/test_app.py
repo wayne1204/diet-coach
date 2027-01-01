@@ -206,13 +206,19 @@ def test_label_mode(client):
 
 
 def test_suggest(client):
+    from datetime import date
+
+    from dietcoach.nutrition import targets
+
     client.put("/api/profile", json=PROFILE)
+    expected_targets = targets(PROFILE, date.today().year)
+    assert expected_targets is not None
     add_meal(client)
     r = client.post("/api/day/2026-11-16/suggest", data={"now": "2026-11-16T17:00", "request": "在超商"},
                     files={"photo": ("menu.jpg", jpeg(), "image/jpeg")})
     assert r.status_code == 202
     ctx, menu = client.calls[-1]
-    assert ctx["remaining"]["kcal"] == 1840 - 560 and ctx["request"] == "在超商" and ctx["has_menu_photo"]
+    assert ctx["remaining"]["kcal"] == expected_targets["kcal"] - 560 and ctx["request"] == "在超商" and ctx["has_menu_photo"]
     assert len(ctx["meals_today"]) == 1 and not menu.exists()      # the menu photo is not kept
     s = client.get("/api/day/2026-11-16").json()["suggestion"]
     assert s["status"] == "done" and s["result"]["options"][0]["protein_g"] == 35 and s["result"]["meals_at"] == 1
